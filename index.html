@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Date Proposal 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:'Poppins',Arial,sans-serif;color:#4a1942;
+    background:linear-gradient(-45deg,#ffd6e8,#f3d9ff,#ffe3ef,#e8d9ff);
+    background-size:400% 400%;animation:gradientShift 16s ease infinite;
+    min-height:100vh;overflow-x:hidden;
+  }
+  @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  .page{min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px}
+  .page.active{display:flex;animation:fadeIn .6s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+  .card{
+    width:min(420px,100%);text-align:center;background:#fffdfb;
+    border-radius:28px;padding:38px 30px;position:relative;
+    box-shadow:0 20px 50px rgba(160,40,120,.22);
+  }
+
+  h1,h2{font-family:'Baloo 2',cursive;font-weight:700;color:#3d1436;line-height:1.25;margin:10px 0}
+  h1{font-size:clamp(24px,6vw,30px)}
+  p{font-size:15px;line-height:1.6;color:#7a5170;margin:10px 0}
+  .subtext{font-size:13px;color:#a781a0;font-style:italic}
+
+  .sticker{
+    display:inline-flex;align-items:center;justify-content:center;
+    background:#fff;border:3px solid #2b1030;border-radius:22px;
+    box-shadow:5px 5px 0 #2b1030;animation:float 2.4s ease-in-out infinite;
+    width:74px;height:74px;padding:12px;margin:0 auto 6px;
+  }
+  .sticker.tilt-l{transform:rotate(-8deg)}
+  .sticker.tilt-r{transform:rotate(7deg)}
+  .sticker svg{width:100%;height:100%}
+  @keyframes float{50%{transform:translateY(-10px)}}
+
+  .btn{
+    border:0;border-radius:999px;padding:14px 30px;font-size:15px;font-weight:700;
+    cursor:pointer;margin:8px 6px;transition:.2s cubic-bezier(.4,0,.2,1);
+    font-family:'Poppins',sans-serif;
+  }
+  .yes{background:linear-gradient(135deg,#ff5fa2,#e0218a);color:#fff;box-shadow:0 10px 22px rgba(224,33,138,.35)}
+  .yes:hover{transform:translateY(-3px) scale(1.03)}
+  .no{background:#e8d9ff;color:#5b3a86;position:relative}
+  .no:hover{background:#ddc4ff}
+
+  .no-msg{min-height:22px;font-size:13px;font-weight:600;color:#c0398a;margin-top:4px;opacity:0;transition:.25s}
+  .no-msg.show{opacity:1}
+
+  .field{text-align:left;margin:16px 0}
+  .field label{display:block;font-size:12px;font-weight:700;color:#7a5170;margin-bottom:6px;letter-spacing:.3px}
+  .field input,.field select{
+    width:100%;padding:12px 14px;border-radius:12px;border:2px solid #f0d9ec;
+    font-family:'Poppins',sans-serif;font-size:14px;color:#4a1942;background:#fff7fb;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:#e0218a}
+
+  .vibe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .vibe{
+    border:2px solid #f0d9ec;border-radius:14px;padding:14px 6px;background:#fff7fb;
+    cursor:pointer;transition:.2s;font-size:12px;font-weight:600;color:#7a5170;
+  }
+  .vibe .emo{font-size:26px;display:block;margin-bottom:6px}
+  .vibe:hover{border-color:#f3b8dd}
+  .vibe.picked{border-color:#e0218a;background:#ffe3f0;box-shadow:0 6px 16px rgba(224,33,138,.2)}
+
+  .fee-card{border:2px dashed #f0b8d8;border-radius:16px;padding:16px;margin:16px 0;text-align:left;background:#fff7fb}
+  .fee-row{display:flex;justify-content:space-between;align-items:baseline}
+  .fee-row b{color:#3d1436;font-size:15px}
+  .fee-row .price{color:#e0218a;font-weight:800;font-size:20px}
+  .fee-note{font-size:11px;color:#a781a0;margin-top:4px}
+
+  .hidden{display:none !important}
+  .card-icon{font-size:44px;margin-bottom:4px}
+
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
+
+  @media(max-width:420px){.card{padding:30px 22px}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<!-- PAGE 1: THE PROPOSAL -->
+<section class="page active" id="p1">
+  <div class="card">
+    <div class="sticker tilt-l">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" fill="#ffe3f0" stroke="#2b1030" stroke-width="5"/>
+        <circle cx="35" cy="42" r="5" fill="#2b1030"/>
+        <circle cx="65" cy="42" r="5" fill="#2b1030"/>
+        <path d="M32 62 C40 72 60 72 68 62" fill="none" stroke="#2b1030" stroke-width="5" stroke-linecap="round"/>
+        <path d="M20 28 C25 18 35 18 38 26" fill="none" stroke="#e0218a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M80 28 C75 18 65 18 62 26" fill="none" stroke="#e0218a" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>🌸 Will you go on a date with me? 🌸</h1>
+    <div class="choice">
+      <button class="btn yes" onclick="nextPage(2)">YES ♥</button>
+      <button class="btn no" id="noBtn">NO 🙅‍♀️</button>
+    </div>
+    <p class="no-msg" id="noMsg"></p>
+  </div>
+</section>
+
+<!-- PAGE 2: REACTION -->
+<section class="page" id="p2">
+  <div class="card">
+    <div class="card-icon">😭</div>
+    <h1>WAIT YOU ACTUALLY SAID YES??</h1>
+    <p>I was so ready for you to say no, not gonna lie 😅</p>
+    <button class="btn yes" onclick="nextPage(3)">okay okay! →</button>
+  </div>
+</section>
+
+<!-- PAGE 3: DATE & TIME -->
+<section class="page" id="p3">
+  <div class="card">
+    <div class="card-icon">📅</div>
+    <h1>So... when are you free?</h1>
+    <div class="field">
+      <label>Pick a day 🐾</label>
+      <input type="date" id="dateInput">
+    </div>
+    <div class="field">
+      <label>What time? 🕰️</label>
+      <select id="timeInput">
+        <option value="">Select a time...</option>
+        <option>1:00 PM</option>
+        <option>3:00 PM</option>
+        <option>6:00 PM</option>
+        <option>7:30 PM</option>
+        <option>9:00 PM</option>
+      </select>
+    </div>
+    <button class="btn yes" onclick="saveDate()">set the date! ♥</button>
+  </div>
+</section>
+
+<!-- PAGE 4: VIBE PICKER -->
+<section class="page" id="p4">
+  <div class="card">
+    <h1>What are we feeling? 🍜✨</h1>
+    <p class="subtext">pick your vibe</p>
+    <div class="vibe-grid" id="vibeGrid">
+      <div class="vibe" data-v="Pizza"><span class="emo">🍕</span>Pizza</div>
+      <div class="vibe" data-v="Zinger Burger"><span class="emo">🍔</span>Zinger Burger</div>
+      <div class="vibe" data-v="Coffee"><span class="emo">☕</span>Coffee</div>
+      <div class="vibe" data-v="Shake"><span class="emo">🥤</span>Shake</div>
+      <div class="vibe" data-v="Cold Drink"><span class="emo">🧊</span>Cold Drink</div>
+      <div class="vibe" data-v="Biryani"><span class="emo">🍛</span>Biryani</div>
+    </div>
+    <button class="btn yes" onclick="nextPage(5)">let's go! →</button>
+  </div>
+</section>
+
+<!-- PAGE 5: CONFIRMATION -->
+<section class="page" id="p5">
+  <div class="card">
+    <div class="card-icon">🚗💕</div>
+    <h1 id="confirmText">Glad you didn't say no. I'm coming to get you!</h1>
+    <button class="btn yes" onclick="nextPage(6)">ok I accept 💍</button>
+  </div>
+</section>
+
+<!-- PAGE 6: JOKE FEE PAGE -->
+<section class="page" id="p6">
+  <div class="card" id="feeCard">
+    <div class="card-icon">💳</div>
+    <h1>one small fee</h1>
+    <p>to confirm your acceptance of this date, please complete the following transaction. totally normal. everyone does this.</p>
+    <div class="fee-card">
+      <div class="fee-row"><b>Date Agreement™</b><span class="price">$499</span></div>
+      <div class="fee-note">one-time fee • non-refundable • absolutely worth it</div>
+    </div>
+    <button class="btn yes" onclick="revealJoke()">pay $499 & confirm 💸</button>
+    <p class="subtext" style="cursor:pointer;text-decoration:underline" onclick="nextPage(5)">go back</p>
+  </div>
+</section>
+
+<script>
+function nextPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+const no=document.getElementById('noBtn');
+const noMsg=document.getElementById('noMsg');
+const noTeases=["nice try 😏","wrong answer, try again","that's not an option 🙈","the button doesn't work today","c'mon, you know you want to say yes"];
+let noClicks=0;
+function moveNo(){
+  const x=(Math.random()*180)-90;
+  const y=(Math.random()*70)-35;
+  no.style.transform=`translate(${x}px,${y}px)`;
+  noMsg.textContent=noTeases[noClicks%noTeases.length];
+  noMsg.classList.add('show');
+  noClicks++;
+}
+no.addEventListener('mouseenter',moveNo);
+no.addEventListener('click',moveNo);
+no.addEventListener('touchstart',e=>{e.preventDefault();moveNo()},{passive:false});
+
+let chosenDate='',chosenTime='';
+function saveDate(){
+  chosenDate=document.getElementById('dateInput').value;
+  chosenTime=document.getElementById('timeInput').value;
+  if(!chosenDate||!chosenTime){ alert('Pick a day and time first! 🥺'); return; }
+  nextPage(4);
+}
+
+document.querySelectorAll('.vibe').forEach(v=>{
+  v.addEventListener('click',()=>{
+    document.querySelectorAll('.vibe').forEach(x=>x.classList.remove('picked'));
+    v.classList.add('picked');
+  });
+});
+
+function saveDate(){
+  chosenDate=document.getElementById('dateInput').value;
+  chosenTime=document.getElementById('timeInput').value;
+  if(!chosenDate||!chosenTime){ alert('Pick a day and time first! 🥺'); return; }
+  const d=new Date(chosenDate+'T00:00:00');
+  const opts={weekday:'long',month:'long',day:'numeric'};
+  const niceDate=isNaN(d)?chosenDate:d.toLocaleDateString(undefined,opts);
+  document.getElementById('confirmText').textContent=
+    `Be ready by ${chosenTime} on ${niceDate}, I'm coming to get you!`;
+  nextPage(4);
+}
+
+function revealJoke(){
+  document.getElementById('feeCard').innerHTML=
+    '<div class="card-icon">😂</div><h1>just kidding!</h1><p>no fee, no card, just me actually really excited to see you. see you soon ♥</p><button class="btn yes" onclick="celebrate()">yay! 🎉</button>';
+  celebrate();
+}
+
+const canvas=document.getElementById('confetti'),ctx=canvas.getContext('2d');
+function celebrate(){
+  canvas.width=innerWidth;canvas.height=innerHeight;
+  const bits=Array.from({length:220},()=>({
+    x:Math.random()*canvas.width,y:-20-Math.random()*canvas.height,
+    vx:-2+Math.random()*4,vy:2+Math.random()*4,s:4+Math.random()*7,
+    rot:Math.random()*360,vr:-6+Math.random()*12,
+    c:['#ff5fa2','#e0218a','#ffd166','#b185db','#7bdff2','#ffb703'][Math.floor(Math.random()*6)]
+  }));
+  let frames=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    bits.forEach(b=>{
+      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot*Math.PI/180);
+      ctx.fillStyle=b.c;ctx.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);
+      ctx.restore();
+      b.x+=b.vx;b.y+=b.vy;b.rot+=b.vr;
+    });
+    frames++;
+    if(frames<260) requestAnimationFrame(draw); else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+addEventListener('resize',()=>{canvas.width=innerWidth;canvas.height=innerHeight});
+</script>
+</body>
+</html>
